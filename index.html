@@ -12,9 +12,9 @@
 </head>
 <body>
   <div class="app-container">
-    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <header style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
       <h1 style="margin-bottom: 0;">写真合成＆レイアウトエディタ</h1>
-      <button type="button" id="undoBtn" class="btn primary" disabled>↩️ 1つ戻る (0)</button>
+      <div style="display:flex;gap:6px;"><button type="button" id="undoBtn" class="btn primary" disabled>↩️ 1つ戻る (0)</button><button type="button" id="redoBtn" class="btn primary" disabled>↪️ やり直す (0)</button></div>
     </header>
 
     <!-- 1. ベース・背景の準備 -->
@@ -43,6 +43,13 @@
         <input type="color" id="bgColor2" value="#a2d2ff">
         <button type="button" id="createBgBtn" class="btn">背景を作成</button>
       </div>
+      <div class="row">
+        <span style="font-size: 0.85rem; font-weight: bold;">ベース・背景を加工:</span>
+        <button type="button" id="bgInvertBtn" class="btn small primary">🌓 色反転</button>
+        <button type="button" id="bgFlipHBtn" class="btn small">↔️ 左右反転</button>
+        <button type="button" id="bgFlipVBtn" class="btn small">↕️ 上下反転</button>
+        <button type="button" id="bgGrayBtn" class="btn small">🎞 白黒</button>
+      </div>
     </section>
 
     <!-- 2. 写真・テキストの重ね合わせ -->
@@ -62,6 +69,20 @@
           <input type="checkbox" id="textRainbowCheck"> 🌈虹色
         </label>
         <button type="button" id="addTextBtn" class="btn">＋ テキスト追加</button>
+      </div>
+
+      <!-- 文字のオプション -->
+      <div class="row">
+        <select id="fontSelect">
+          <option value='-apple-system, "Hiragino Sans", sans-serif'>ゴシック</option>
+          <option value='"Hiragino Mincho ProN", "Yu Mincho", serif'>明朝</option>
+          <option value='"Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", sans-serif'>丸ゴシック</option>
+          <option value='"Marker Felt", "Segoe Print", cursive'>手書き風</option>
+        </select>
+        <label style="font-size:0.85rem;"><input type="checkbox" id="textOutline"> 縁取り</label>
+        <input type="color" id="outlineColor" value="#ffffff" title="縁の色">
+        <label style="font-size:0.85rem;"><input type="checkbox" id="textShadow"> 影</label>
+        <label style="font-size:0.85rem;"><input type="checkbox" id="textVertical"> 縦書き</label>
       </div>
 
       <!-- レイヤー選択＆操作 -->
@@ -94,6 +115,55 @@
           <label>回転: <input type="range" id="layerRotate" min="-180" max="180" step="1" value="0"></label>
           <label>透明度（透け感）: <input type="range" id="layerAlpha" min="0.05" max="1.0" step="0.05" value="1.0"></label>
         </div>
+      </div>
+    </section>
+
+    <!-- 3. エフェクト・色調整・スタンプ -->
+    <section class="panel">
+      <h2>3. 面白エフェクト・色調整（選択中のレイヤーに）</h2>
+      <div class="row">
+        <button type="button" class="btn small accent" data-fx="swirl">🌀 グルグル</button>
+        <button type="button" class="btn small accent" data-fx="bulge">🐟 ふくらむ</button>
+        <button type="button" class="btn small accent" data-fx="wave">〰️ ぐにゃぐにゃ</button>
+        <button type="button" class="btn small" data-fx="mosaic">🔳 モザイク</button>
+        <button type="button" class="btn small" data-fx="blur">💧 ぼかし</button>
+      </div>
+      <label style="font-size:0.85rem;display:flex;align-items:center;gap:6px;margin-top:6px;"><input type="checkbox" id="fxOnBase"> 🖼 ベース・背景にかける（オフ＝選択中のレイヤー）</label>
+      <div class="sliders">
+        <label>効果の強さ: <input type="range" id="fxStrength" min="0.05" max="1" step="0.05" value="0.5"></label>
+        <label>☀️ 明るさ: <input type="range" id="adjBr" min="-100" max="100" step="1" value="0"></label>
+        <label>◐ コントラスト: <input type="range" id="adjCt" min="-100" max="100" step="1" value="0"></label>
+        <label>🎨 彩度: <input type="range" id="adjSat" min="-100" max="100" step="1" value="0"></label>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <button type="button" id="applyAdjBtn" class="btn small primary">色調整を適用</button>
+      </div>
+      <div class="row" id="stampRow"></div>
+      <div class="row" id="shapeRow"><input type="color" id="shapeColor" value="#ff6b81" title="図形の色"></div>
+    </section>
+
+    <!-- 4. 手描き・枠・整列・保存 -->
+    <section class="panel">
+      <h2>4. 手描き・レイヤー管理・枠・作業保存</h2>
+      <div class="row">
+        <input type="color" id="drawColor" value="#ff3b30" title="ペンの色">
+        <label style="font-size:0.85rem;">太さ <input type="range" id="drawSize" min="1" max="60" value="8" style="width:110px;"></label>
+        <button type="button" id="penBtn" class="btn small accent">✏️ ペンで描く</button>
+        <button type="button" id="eraserBtn" class="btn small">🧽 消しゴム</button>
+      </div>
+      <div class="row">
+        <button type="button" id="lockBtn" class="btn small">🔒 ロック切替</button>
+        <button type="button" id="hideBtn" class="btn small">👁 表示/非表示</button>
+        <select id="snapSel">
+          <option value="off">吸着なし</option>
+          <option value="center">中央に吸着（ガイド線つき）</option>
+          <option value="grid">グリッド(40)に吸着</option>
+        </select>
+      </div>
+      <div class="row" id="frameRow"><span style="font-size:0.85rem;font-weight:bold;">枠:</span><input type="color" id="frameColor" value="#ffffff" title="枠の色"></div>
+      <div class="row">
+        <button type="button" id="projSaveBtn" class="btn small primary">💾 作業を保存(.json)</button>
+        <label class="btn small" style="cursor:pointer;">📂 作業を開く<input type="file" id="projLoadInput" accept=".json,application/json" hidden></label>
       </div>
     </section>
 
@@ -168,10 +238,12 @@
 
     <!-- 保存ボタン -->
     <div class="footer-actions">
+      <div class="row"><span style="font-size:0.85rem;font-weight:bold;">保存形式:</span><select id="saveFmt"><option value="png">PNG（透明OK）</option><option value="jpeg">JPEG（軽い）</option></select></div>
       <button type="button" id="saveBtn" class="btn save">完成画像を保存する（今の形のまま保存）</button>
     </div>
   </div>
 
   <script src="script.js"></script>
+  <script src="extras.js"></script>
 </body>
 </html>
