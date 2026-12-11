@@ -205,3 +205,12 @@ canvas {
   height: 100%;
   display: block;
 }
+
+.stamp-btn {
+  font-size: 1.3rem;
+  padding: 3px 8px;
+}
+
+select {
+  max-width: 100%;
+}
